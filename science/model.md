@@ -35,6 +35,7 @@ For a binary effect $`E`$ guessing even, use the bias
 | Qutrit, fair labels, zero carry | Exact $`(10+9\sqrt{6})/128`$ |
 | $`d\ge4`$, fair labels, zero carry | Exact $`4/(d+1)^2`$, attained by pairwise early readout |
 | Fair labels, separable or PPT effects | Exact $`4/[d(d+1)]`$ |
+| Qutrit, fair labels, one carried qubit | Attains $`27/64`$, with unrestricted upper bound $`355/816`$ |
 | Fair labels, one carried qubit | Achieves $`6/(d+1)^2`$, strictly above the zero-carry PPT benchmark for $`d\ge3`$ |
 
 The [qubit account](qubit-readout.md) proves the prior crossover. The [one-way frontier](one-way-frontier.md) gives the exact causal optimum in every dimension at fair labels. The [separable bound](separable-bound.md) establishes the fair-label upper benchmark and its strict gap to causal readout for $`d\ge3`$. The [memory protocol](memory.md) gives the single-qubit construction.

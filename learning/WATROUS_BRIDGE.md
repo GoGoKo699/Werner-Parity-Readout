@@ -33,6 +33,10 @@ P=\frac12+\frac12\sum_x
 
 Refine the early effect and optimize $`Q_x`$ conditionally by the textbook binary test. The project uses the input symmetry to reduce this conditional norm to a maximization over one early pure vector, and then to the vector's Schmidt weights across the two **early** slots. A uniformly weighted orbit of local Weyl rotations realizes the corresponding early POVM. The [one-way frontier](../science/one-way-frontier.md) gives the derivation and solves the qutrit optimization. Its optimal seed has Schmidt rank two and unequal nonzero weights.
 
+## Carry one qubit across the gap
+
+Use [Watrous §§2.2.1–2.2.2](https://cs.uwaterloo.ca/~watrous/TQI/TQI.2.pdf#page=15) to refine the instrument into Kraus maps to a two-level space. Compare the product-Weyl average of a rank-two projector with the zero-carry average of a rank-one effect. Apply the conditional Helstrom rule, then derive the first and second moments of the compressed swap expression used in the converse. [Qutrit two-level carry](../science/qutrit-two-level.md)
+
 ## Work through the Bell receiver
 
 A qubit Werner pair is either the antisymmetric singlet or a uniform mixture of the three triplets. Each of these four Bell states carries two eigenvalues, one for $`X\otimes X`$ and one for $`Z\otimes Z`$. Measure these two commuting observables on each arrival batch. Their products across batches give the products of the corresponding eigenvalues of the two specimen pairs. Both products are positive precisely when the two specimen pairs have the same Bell label.
