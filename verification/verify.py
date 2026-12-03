@@ -1,0 +1,379 @@
+"""Exact finite checks for Werner parity readout, using the standard library."""
+
+from fractions import Fraction
+from itertools import product
+
+
+BELL_NUMERATORS = (
+    ((1, 0), (0, 1)),     # Phi+
+    ((1, 0), (0, -1)),    # Phi-
+    ((0, 1), (1, 0)),     # Psi+
+    ((0, 1), (-1, 0)),    # Psi-
+)
+
+
+def bell_outcomes(first, second):
+    """Return the early/late joint outcome law on two Bell eigenstates."""
+    first_pair = BELL_NUMERATORS[first]
+    second_pair = BELL_NUMERATORS[second]
+    probabilities = {}
+    for early, late in product(range(4), repeat=2):
+        early_readout = BELL_NUMERATORS[early]
+        late_readout = BELL_NUMERATORS[late]
+        numerator = sum(
+            first_pair[a1][b1]
+            * second_pair[a2][b2]
+            * early_readout[a1][a2]
+            * late_readout[b1][b2]
+            for a1, a2, b1, b2 in product(range(2), repeat=4)
+        )
+        # The four Bell factors in the overlap each contribute 1/sqrt(2).
+        probabilities[early, late] = Fraction(numerator, 4) ** 2
+    return probabilities
+
+
+def check_bell_protocol():
+    """Recompute the Bell match rule from the circuit's basis amplitudes."""
+    match = {}
+    for first, second in product(range(4), repeat=2):
+        law = bell_outcomes(first, second)
+        for early in range(4):
+            assert sum(law[early, late] for late in range(4)) == Fraction(1, 4)
+        match[first, second] = sum(law[label, label] for label in range(4))
+        assert match[first, second] == int(first == second)
+
+    symmetric = range(3)
+    antisymmetric = (3,)
+    sectors = {"+": symmetric, "-": antisymmetric}
+    results = {}
+    for first_sector, second_sector in product(sectors, repeat=2):
+        first_labels = sectors[first_sector]
+        second_labels = sectors[second_sector]
+        results[first_sector, second_sector] = sum(
+            match[a, b] for a, b in product(first_labels, second_labels)
+        ) / (len(first_labels) * len(second_labels))
+
+    assert results == {
+        ("+", "+"): Fraction(1, 3),
+        ("+", "-"): 0,
+        ("-", "+"): 0,
+        ("-", "-"): 1,
+    }
+    return results
+
+
+def basis_match_law(dimension, sector):
+    """Probability of each single-pair match bit in a common basis."""
+    equal = Fraction(2, dimension + 1) if sector == "+" else Fraction(0)
+    return {True: equal, False: 1 - equal}
+
+
+def pairwise_bias(dimension, even_weight):
+    """Allow any late decision on the two commuting conditional states."""
+    plus = basis_match_law(dimension, "+")
+    minus = basis_match_law(dimension, "-")
+    differences = []
+    for first_equal, second_equal in product((False, True), repeat=2):
+        even = (
+            even_weight * plus[first_equal] * plus[second_equal]
+            + (1 - even_weight) * minus[first_equal] * minus[second_equal]
+        )
+        odd = (
+            plus[first_equal] * minus[second_equal]
+            + minus[first_equal] * plus[second_equal]
+        ) / 2
+        differences.append(even - odd)
+    assert sum(differences) == 0
+    return sum(max(0, difference) for difference in differences)
+
+
+def check_qubit_prior(match):
+    """Check the Bell, pairwise, and convexity certificate formulas."""
+    transition = Fraction(9, 10)
+
+    def bell_bias(weight):
+        return (
+            weight * match["+", "+"]
+            + (1 - weight) * match["-", "-"]
+            - (match["+", "-"] + match["-", "+"]) / 2
+        )
+
+    assert bell_bias(Fraction(0)) == 1
+    assert bell_bias(transition) == Fraction(2, 5)
+    assert pairwise_bias(2, transition) == Fraction(2, 5)
+    assert pairwise_bias(2, Fraction(1)) == Fraction(4, 9)
+
+    # At the transition the even sector ranks are 9 and 1 and the odd
+    # sector ranks are 3 and 3. Both mixtures are uniform on their support.
+    assert transition / 9 == (1 - transition) / 1 == Fraction(1, 10)
+    assert Fraction(1, 2) / 3 == Fraction(1, 6)
+
+    # At w=1 the twirled effect bias is 2(b+c). Combine
+    # -a+c <= 0, -a+2b-c <= 0, and a+4b+4c <= 1.
+    w_one_certificate = (
+        (Fraction(3, 4), (-1, 0, 1)),
+        (Fraction(1, 4), (-1, 2, -1)),
+        (Fraction(1), (1, 4, 4)),
+    )
+    assert combine_rows(w_one_certificate) == (0, Fraction(9, 2), Fraction(9, 2))
+
+    for index in range(101):
+        weight = Fraction(index, 100)
+        pairwise = pairwise_bias(2, weight)
+        assert pairwise == max((6 - 4 * weight) / 9, 4 * weight / 9)
+        assert bell_bias(weight) == 1 - 2 * weight / 3
+        assert (bell_bias(weight) > pairwise) == (weight < transition)
+
+        # Interpolate the PPT upper bounds at 0, 9/10, and 1.
+        if weight <= transition:
+            fraction = weight / transition
+            upper = (1 - fraction) + fraction * Fraction(2, 5)
+        else:
+            fraction = (weight - transition) / (1 - transition)
+            upper = (1 - fraction) * Fraction(2, 5) + fraction * Fraction(4, 9)
+        assert upper == max(bell_bias(weight), pairwise)
+
+    assert success(bell_bias(Fraction(1, 2))) == Fraction(5, 6)
+    assert success(pairwise_bias(2, Fraction(1, 2))) == Fraction(13, 18)
+
+
+def success(bias):
+    return (1 + bias) / 2
+
+
+def combine_rows(rows):
+    """Take a positive combination of three-variable linear inequalities."""
+    assert all(weight > 0 for weight, _ in rows)
+    return tuple(
+        sum(weight * coefficients[index] for weight, coefficients in rows)
+        for index in range(3)
+    )
+
+
+def effect_value(coefficients, first_swap, second_swap):
+    identity, one_swap, both_swaps = coefficients
+    return identity + one_swap * (first_swap + second_swap) + (
+        both_swaps * first_swap * second_swap
+    )
+
+
+def effect_moments(dimension, coefficients):
+    """Traces against I, F1, F2 and F1F2, using both sector dimensions."""
+    dimensions = {
+        sign: dimension * (dimension + sign) // 2 for sign in (-1, 1)
+    }
+    moments = [Fraction(0)] * 4
+    for first, second in product(dimensions, repeat=2):
+        contribution = (
+            dimensions[first]
+            * dimensions[second]
+            * effect_value(coefficients, first, second)
+        )
+        for index, factor in enumerate((1, first, second, first * second)):
+            moments[index] += contribution * factor
+    return tuple(moments)
+
+
+def check_fair_ppt(dimension):
+    """Check weak duality and saturation for the fair-label PPT optimum."""
+    d = dimension
+    rows = (
+        (Fraction(2 * (d + 1), d + 2), (-1, -d, 0)),
+        (Fraction(1), (1, 2 * d, d * d)),
+        (Fraction(d, d + 2), (1, -2, 1)),
+    )
+    combined = combine_rows(rows)
+    assert combined[:2] == (0, 0)
+    bound = (rows[1][0] + rows[2][0]) / combined[2]
+    assert bound == Fraction(2, d * (d + 1))
+
+    a = Fraction(d - 1, d + 1)
+    effect = (a, -a / d, bound)
+    for first, second in product((-1, 1), repeat=2):
+        assert 0 <= effect_value(effect, first, second) <= 1
+    for first, second in product((0, d), repeat=2):
+        assert 0 <= effect_value(effect, first, second) <= 1
+
+    assert effect_value(effect, -1, -1) == 1
+    assert effect_value(effect, d, 0) == effect_value(effect, 0, d) == 0
+    assert effect_value(effect, d, d) == 1
+
+    fair_bias = (
+        effect_value(effect, 1, 1) + effect_value(effect, -1, -1)
+    ) / 2 - effect_value(effect, 1, -1)
+    assert fair_bias == Fraction(4, d * (d + 1))
+    assert pairwise_bias(d, Fraction(1, 2)) == Fraction(4, (d + 1) ** 2)
+    return effect
+
+
+def swap_moments(amplitudes):
+    """Compute product-vector expectations from permutation matrix entries."""
+    norm_squared = sum(value**2 for value in amplitudes.values())
+    assert norm_squared == 1
+    first = second = both = Fraction(0)
+    for (a1, a2, b1, b2), value in amplitudes.items():
+        first += value * amplitudes.get((b1, a2, a1, b2), 0)
+        second += value * amplitudes.get((a1, b2, b1, a2), 0)
+        both += value * amplitudes.get((b1, b2, a1, a2), 0)
+    return (1, first, second, both)
+
+
+def check_separable_witness(dimension, effect):
+    """Compare each twirled product decomposition to its target effect."""
+    d = dimension
+    phi_phi = {(i, i, j, j): Fraction(1, d) for i, j in product(range(d), repeat=2)}
+    disjoint = {(0, 0, 1, 1): Fraction(1)}
+    half_match = {(0, 0, 0, 1): Fraction(1)}
+    phi_moments = swap_moments(phi_phi)
+    disjoint_moments = swap_moments(disjoint)
+    _, half_first, half_second, half_both = swap_moments(half_match)
+    average = (half_first + half_second) / 2
+    half_moments = (1, average, average, half_both)
+
+    moments = effect_moments(d, effect)
+    trace = moments[0]
+    assert d * d <= trace < d**4
+    assert tuple(
+        d * d * entangled + (trace - d * d) * separate
+        for entangled, separate in zip(phi_moments, disjoint_moments)
+    ) == moments
+    complement = (1 - effect[0], -effect[1], -effect[2])
+    assert tuple((d**4 - trace) * moment for moment in half_moments) == (
+        effect_moments(d, complement)
+    )
+
+    # Test the last zero-memory obstruction with a product basis vector
+    # orthogonal to the maximally entangled early vector.
+    # Each nonzero amplitude is 1/sqrt(d), so every product costs 1/d.
+    early_phi_late_01 = {(i, i, 0, 1): 1 for i in range(d)}
+    first = sum((0, a2, a1, 1) in early_phi_late_01 for a1, a2, _, _ in early_phi_late_01)
+    second = sum((a1, 1, 0, a2) in early_phi_late_01 for a1, a2, _, _ in early_phi_late_01)
+    both = sum((0, 1, a1, a2) in early_phi_late_01 for a1, a2, _, _ in early_phi_late_01)
+    antisymmetric_weight = (1 - Fraction(first + second - both, d)) / 4
+    assert antisymmetric_weight == (1 - Fraction(2, d)) / 4
+    assert (antisymmetric_weight > 0) == (d >= 3)
+
+
+def check_qutrit_rank_two():
+    """Check the spectral threshold and optimizer in the rank-two family."""
+    small_weight_radical = -Fraction(1, 8)
+    large_weight_radical = -small_weight_radical
+    # The two weights are 1/2 + coefficient * sqrt(6).
+    product_at_optimum = Fraction(1, 4) + 6 * (
+        small_weight_radical * large_weight_radical
+    )
+    assert product_at_optimum == Fraction(5, 32)
+    assert 4 - 72 * product_at_optimum < 0
+    assert 9 + 288 * product_at_optimum == 3**2 * 6
+    assert 6 * large_weight_radical**2 > Fraction(1, 6) ** 2
+
+    # In the middle region, the rank-two norm is
+    # 5 + 6*sqrt(1-4r) + sqrt(9+288r), with r the product of the weights.
+    # Equality in Cauchy-Schwarz requires the second comparison vector
+    # to be sqrt(2) times its first component.
+    first_corner_squared = 1 - 4 * product_at_optimum
+    second_corner_squared = (9 + 288 * product_at_optimum) / 72
+    assert first_corner_squared + second_corner_squared == Fraction(9, 8)
+    assert second_corner_squared == 2 * first_corner_squared
+    norm_radical = 12 * large_weight_radical + 3
+    assert 6 * norm_radical**2 == 108 * Fraction(9, 8)
+    assert Fraction(5, 64) == Fraction(10, 128)
+    assert norm_radical / 64 == Fraction(9, 128)
+    assert 6 * norm_radical**2 > 11**2  # The product norm is 16.
+
+    # If the smaller Schmidt weight s is at most 1/3 and the
+    # active 2x2 block is indefinite, beating the product norm 16 requires
+    # sqrt(9+288s(1-s)) > 5+12s. Check the factored squared difference.
+    for index in range(101):
+        small = Fraction(index, 300)
+        product_weights = small * (1 - small)
+        squared_difference = (
+            9 + 288 * product_weights - (5 + 12 * small) ** 2
+        )
+        assert squared_difference == -432 * (
+            small - Fraction(1, 6)
+        ) * (small - Fraction(2, 9))
+        if Fraction(1, 18) <= product_weights:
+            assert (squared_difference > 0) == (
+                Fraction(1, 6) < small < Fraction(2, 9)
+            )
+
+
+def sector_ranks(dimension):
+    return tuple(dimension * (dimension + sign) // 2 for sign in (1, -1))
+
+
+def compressed_sector_bias(dimension, memory_rank):
+    """Bias from the projected SWAP decision with a rank-m retained register."""
+    plus_inside = Fraction(memory_rank + 1, dimension + 1)
+    minus_inside = Fraction(memory_rank - 1, dimension - 1)
+    differences = (plus_inside, -minus_inside, minus_inside - plus_inside)
+    assert sum(differences) == 0
+    return sum(max(0, difference) for difference in differences)
+
+
+def check_memory_benchmarks(dimension):
+    """Verify the rank-two carry performance and historical-prior reduction."""
+    d = dimension
+    rank_two_bias = compressed_sector_bias(d, 2) * compressed_sector_bias(d, 1)
+    assert rank_two_bias == Fraction(6, (d + 1) ** 2)
+    assert (rank_two_bias > Fraction(4, d * (d + 1))) == (d >= 3)
+
+    plus_rank, minus_rank = sector_ranks(d)
+    combined_plus, combined_minus = sector_ranks(d * d)
+    assert plus_rank**2 + minus_rank**2 == combined_plus
+    assert 2 * plus_rank * minus_rank == combined_minus
+    assert Fraction(plus_rank**2, combined_plus) == Fraction(
+        (d + 1) ** 2, 2 * (d * d + 1)
+    )
+    for memory_rank in (1, 2, d, d * d):
+        assert compressed_sector_bias(d * d, memory_rank) == Fraction(
+            memory_rank + 1, d * d + 1
+        )
+
+
+def check_higher_dimensional_certificates(dimension):
+    """Check the determinant and reference spectra in the all-d bound."""
+    d = dimension
+    k = d * (d - 2)
+    constant = 1 + k
+    linear = k * (4 + 3 * k) - d**4
+    quadratic = 3 * k**2 + d**4
+    if d == 4:
+        assert 4 * constant * quadratic > linear**2
+    else:
+        assert min(constant, linear, quadratic) >= 0
+    for index in range(11):
+        tail = Fraction(index, 10 * d)
+        determinant = (1 + k + k * tail) * (1 + 3 * k * tail) - (
+            d**4 * tail * (1 - tail)
+        )
+        assert determinant == constant + linear * tail + quadratic * tail**2
+        assert determinant > 0
+
+    references = (
+        (Fraction(7, 16),) * 2 + (Fraction(1, 8 * (d - 2)),) * (d - 2),
+        (Fraction(5, 8),) + (Fraction(3, 8 * (d - 1)),) * (d - 1),
+    )
+    for spectrum in references:
+        assert sum(spectrum) == 1
+        assert sum(d * d * p / (d * d - 3 + 2 * d * p) for p in spectrum) <= 1
+
+
+def main():
+    check_qubit_prior(check_bell_protocol())
+    print("Bell outcomes, qubit prior diagram, and 5/6 versus 13/18 passed.")
+    check_qutrit_rank_two()
+    print("Qutrit rank-two optimum and strict improvement interval passed.")
+    for dimension in range(2, 101):
+        effect = check_fair_ppt(dimension)
+        check_separable_witness(dimension, effect)
+        check_memory_benchmarks(dimension)
+        if dimension >= 4:
+            check_higher_dimensional_certificates(dimension)
+    print("Higher-dimensional determinant and secular certificates passed for d=4 through d=100.")
+    print("Fair-label PPT, separable and carry benchmarks passed for d=2 through d=100.")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,20 @@
+# Werner Parity Readout
+
+> Exact binary parity discrimination for two Werner pairs delivered in two time batches, with restricted coherent memory across the gap.
+
+## Scientific routes
+
+- [Model](science/model.md) defines sector states, parity prior, timing and bias.
+- [Qubit readout](science/qubit-readout.md) gives the Bell circuit and exact prior-dependent frontier.
+- [One-way frontier](science/one-way-frontier.md) proves the fair-label optimum for all local dimensions.
+- [Separable bound](science/separable-bound.md) gives the PPT certificate and a separable attaining POVM.
+- [Memory](science/memory.md) gives the one-qubit construction, the exact uniform-sector carry curve and the perfect-readout threshold.
+
+## How to read the results
+
+- [Learning route](learning/README.md) and [Watrous bridge](learning/WATROUS_BRIDGE.md).
+- [Thirty milestones](learning/MILESTONES.md) lead from the source and decision rules to the frontier proofs.
+- [Verification](verification/README.md) shows how to reproduce the finite checks with Python.
+- [Related work](references/RELATED_WORK.md) locates inherited models and comparisons.
+
+The reader should keep the qubit prior crossover distinct from the fair-label all-dimension theorem. The separable/PPT benchmark concerns effects across the time cut. The causal model permits intra-batch coherence even at zero persistent quantum memory.
