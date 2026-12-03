@@ -1,0 +1,23 @@
+# Related work
+
+## Terhal, DiVincenzo and Leung
+
+The original Bell-state hiding scheme conditions a uniform Bell string on the parity of the number of singlets. With two pairs, the even conditional mixture contains nine triplet–triplet strings and one singlet–singlet string. This yields $`w=9/10`$, the precise crossover point in the qubit theorem here. The parity encoding is inherited. The additional conclusion is how changing that prior alters the optimal timing-constrained decoder. [Hiding Bits in Bell States, model on pp. 1–2](https://arxiv.org/abs/quant-ph/0011042)
+
+DiVincenzo, Leung and Terhal also study independent hidden bits at multiple tensor slots and use a product Werner twirl to control joint measurements. Their state family and twirling reduction supply a starting point for the finite parity test. [Quantum Data Hiding, Sec. V](https://arxiv.org/abs/quant-ph/0103098)
+
+## Matthews and Winter
+
+Matthews and Winter discriminate repeated copies with the same unknown sector label. They show that measuring each specimen separately is optimal in that model, even under the PPT relaxation. Their single-pair result supplies the bias at the uniform combined-sector prior, where the two slots reduce to a single larger Werner pair. The fair parity test here mixes both same-label inputs in one hypothesis and both opposite-label inputs in the other. That mixture permits a collective-within-batch gain in dimensions two and three. [On the Chernoff Distance for Asymptotic LOCC Discrimination of Bipartite Quantum States](https://arxiv.org/abs/0710.4113)
+
+## Multifolding and entanglement swapping
+
+Ha and Kim study multifold parity ensembles for bipartite data hiding, using PPT bounds for sources with orthogonal separable hypotheses. The present calculation determines a finite two-pair benchmark for Werner inputs and separates the PPT and separable optimum from causal achievability. [Quantum Data-Hiding Scheme Using Orthogonal Separable States, Secs. III–IV](https://arxiv.org/abs/2502.18656)
+
+Bell-state entanglement swapping gives the equality rule for the two Bell records. Here it is applied to a sector-discrimination problem and compared with sharp measurement benchmarks at matched resources. [Żukowski et al., Event-Ready-Detectors Bell Experiment via Entanglement Swapping](https://doi.org/10.1103/PhysRevLett.71.4287)
+
+## Dimension-limited discrimination
+
+Puzzuoli and Watrous analyze how the dimension of an auxiliary system limits Werner–Holevo channel discrimination. The analogous single-pair calculation here begins with a supplied bipartite Werner state and restricts the output dimension of the causal receiver's early instrument. [Ancilla Dimension in Quantum Channel Discrimination](https://arxiv.org/abs/1604.08197)
+
+[Entanglement-Assisted-Swap-Test](https://github.com/GoGoKo699/Entanglement-Assisted-Swap-Test) uses rank-restricted compression and teleportation with pre-shared entanglement to simulate outcomes of a single distributed SWAP measurement. The two-specimen parity receiver here has no pre-shared entangled auxiliary and its primary zero-carry comparison acts on two independent sector labels.

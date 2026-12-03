@@ -1,6 +1,6 @@
 # Model and results
 
-A source prepares two pairs on $`A_1B_1`$ and $`A_2B_2`$. It delivers the early batch $`A_1A_2`$, then the late batch $`B_1B_2`$. Each register has dimension $`d`$. The receiver reports the parity of the two symmetry-sector labels in a single trial.
+A source prepares two pairs on $`A_{1}B_{1}`$ and $`A_{2}B_{2}`$. It delivers the early batch $`A_{1}A_{2}`$, then the late batch $`B_{1}B_{2}`$. Each register has dimension $`d`$. The receiver reports the parity of the two symmetry-sector labels in a single trial.
 
 Let $`F`$ swap the two factors of one pair. The symmetric and antisymmetric sector states are
 
@@ -25,7 +25,7 @@ The first three measurement classes are nested in the order shown. A separable e
 For a binary effect $`E`$ guessing even, use the bias
 
 ```math
-\beta=2P_{\mathrm{succ}}-1=\operatorname{Tr}[E(\sigma_E-\sigma_O)].
+\beta=2P_{\mathrm{succ}}-1=\mathrm{Tr}[E(\sigma_E-\sigma_O)].
 ```
 
 | Configuration | Exact or attained bias |

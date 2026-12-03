@@ -1,0 +1,38 @@
+# Werner Parity Readout
+
+**Can a receiver improve parity readout by measuring two early registers together, even if it carries only classical information to the late arrival?** For two Werner pairs with independently fair sector labels, the answer depends on the local dimension.
+
+| Dimension per register | Optimal success with zero coherent carry | Attaining early readout |
+| --- | ---: | --- |
+| Qubit | **5/6** | Bell measurement |
+| Qutrit | $`1/2+(10+9\sqrt{6})/256`$ | Weyl orbit of a partially entangled rank-two seed |
+| $`d\ge4`$ | $`1/2+2/(d+1)^2`$ | Separate matched-basis measurements |
+
+For qubits, separate early measurements give $`13/18`$. The Bell protocol measures each batch using CNOT, Hadamard and two computational-basis readouts, keeps two classical bits, and declares even exactly when the outcomes match. For qutrits the joint gain is smaller and strictly positive. The optimal seed has Schmidt weights $`1/2+\sqrt 6/8,1/2-\sqrt 6/8,0`$.
+
+## Prior and memory
+
+With qubits, let $`w`$ be the probability of two symmetric sectors conditioned on even parity. Keeping equal priors for even and odd, the exact optimal bias is
+
+```math
+2P_{\mathrm{succ}}-1=\max\left\{1-\frac{2w}{3},\frac{4w}{9}\right\}.
+```
+
+Bell readout is optimal below $`w=9/10`$. Separate early readout is optimal above it. The original Bell-state hiding prior lies at the tie. [Prior-dependent proof](science/qubit-readout.md)
+
+At fair labels, separable and positive-partial-transpose (PPT) measurements have the same optimal bias $`4/[d(d+1)]`$. For every $`d\ge3`$ this exceeds the exact zero-carry causal bias. A single stored qubit, together with classical records, achieves $`6/(d+1)^2`$ and strictly exceeds that separable benchmark. The construction uses an early measurement whose outcome selects a coordinate two-plane for compression, measures the other separately, and combines the two late sector decisions. Every trial gives an output. [Memory protocol](science/memory.md)
+
+## Read and reproduce
+
+- [Scientific account](science/README.md) for the model, readout protocols and converses.
+- [Watrous bridge](learning/WATROUS_BRIDGE.md) and [30 milestones](learning/MILESTONES.md) for a route from measurement theory to the exact frontier.
+- [Related work](references/RELATED_WORK.md) for the Bell-state hiding construction, inherited ingredients and nearby discrimination models.
+- [Verification guide](verification/README.md) for the scope and expected outputs of the dependency-free checks.
+
+```sh
+python3 verification/verify.py
+```
+
+## Purpose and contact
+
+This repository serves as a record of the work and a guide for the author’s self-directed learning. For discussion or potential collaboration, please contact Ruge Lin at [gogoko699@gmail.com](mailto:gogoko699@gmail.com).
