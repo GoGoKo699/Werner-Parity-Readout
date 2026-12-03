@@ -22,6 +22,10 @@ Bell readout is optimal below $`w=9/10`$. Separate early readout is optimal abov
 
 At fair labels, separable and positive-partial-transpose (PPT) measurements have the same optimal bias $`4/[d(d+1)]`$. For every $`d\ge3`$ this exceeds the exact zero-carry causal bias. A single stored qubit, together with classical records, achieves $`6/(d+1)^2`$ and strictly exceeds that separable benchmark. The construction uses an early measurement whose outcome selects a coordinate two-plane for compression, measures the other separately, and combines the two late sector decisions. Every trial gives an output. [Memory protocol](science/memory.md)
 
+For independently fair qutrit sector labels, an early two-plane and its product-Weyl orbit achieve bias $`27/64`$ with one carried qubit. Independent allocation achieves $`3/8`$, and arbitrary two-level instruments have bias at most $`355/816`$. [Qutrit construction and bound](science/qutrit-two-level.md)
+
+The same early-instrument and late-test method also gives a two-level receiver for a distinct experiment with unknown Haar prototypes. [Quantum-Label-Parity-Memory](https://github.com/GoGoKo699/Quantum-Label-Parity-Memory)
+
 ## Read and reproduce
 
 - [Scientific account](science/README.md) for the model, readout protocols and converses.

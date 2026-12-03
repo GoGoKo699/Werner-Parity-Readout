@@ -33,6 +33,8 @@ For fair parity, the two labels are independently fair before conditioning on th
 
 At $`m=2`$, this is $`6/(d+1)^2`$, which exceeds the [unassisted separable and PPT bias](separable-bound.md) $`4/[d(d+1)]`$ for $`d\ge 3`$. The [zero-memory frontier](one-way-frontier.md) is strictly below that benchmark. Thus the smallest persistent memory dimension that reaches or exceeds the benchmark is two. Both early labels are kept and every trial yields a parity decision. The formula above is the optimum for independent processing with this allocation of coherent memory.
 
+With qutrit specimens, a joint early instrument improves on independent allocation. The [qutrit two-level receiver](qutrit-two-level.md) reaches bias $`27/64`$ and gives an unrestricted upper bound of $`355/816`$.
+
 ## The combined Werner prior and perfect readout
 
 Write $`w`$ for the fraction of the all-symmetric term within the even hypothesis. The odd hypothesis is the equal mixture of the two orders. With $`s_d=d(d+1)/2`$ and $`a_d=d(d-1)/2`$, the choice

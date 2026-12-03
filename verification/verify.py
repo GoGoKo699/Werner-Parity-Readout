@@ -360,9 +360,91 @@ def check_higher_dimensional_certificates(dimension):
         assert sum(d * d * p / (d * d - 3 + 2 * d * p) for p in spectrum) <= 1
 
 
+
+def check_qutrit_two_level():
+    """Verify the joint carry spectrum, Weyl completion, and witness constants."""
+    early = ((0, 1), (0, 2))
+    late = tuple(product(range(3), repeat=2))
+    seed = [
+        {(pair, query): 1, (pair[::-1], query): -1}
+        for pair in early
+        for query in late
+    ]
+
+    def image(preparation):
+        (a, b), (c, d) = preparation
+        return (
+            (preparation, 1),
+            (((c, b), (a, d)), -3),
+            (((a, d), (c, b)), -3),
+            (((c, d), (a, b)), 9),
+        )
+
+    # Each integer seed row has a factor 1/2. This is four times the compression.
+    signal = [
+        [
+            sum(
+                left.get(output, 0) * coefficient * sign
+                for state, sign in right.items()
+                for output, coefficient in image(state)
+            )
+            for right in seed
+        ]
+        for left in seed
+    ]
+    eigenvalues = [-16] + [-4] * 9 + [-1] * 2 + [2] + [5] * 2 + [14] * 3
+    size = len(seed)
+    power = [[int(i == j) for j in range(size)] for i in range(size)]
+    # Newton's identities determine the characteristic polynomial from these traces.
+    for exponent in range(1, size + 1):
+        power = [
+            [sum(row[k] * signal[k][j] for k in range(size)) for j in range(size)]
+            for row in power
+        ]
+        assert sum(power[i][i] for i in range(size)) == sum(x**exponent for x in eigenvalues)
+
+    # Phase characters kill off-diagonals. Shifts average all diagonal entries.
+    digits = range(3)
+    for first, second in product(late, repeat=2):
+        residues = [
+            sum(p * (x - y) for p, x, y in zip(phases, first, second)) % 3
+            for phases in product(digits, repeat=2)
+        ]
+        assert [residues.count(r) for r in digits] == ([9, 0, 0] if first == second else [3] * 3)
+    for x, y in late:
+        assert sorted(((x + a) % 3, (y + b) % 3) for a, b in late) == list(late)
+    norm = Fraction(sum(abs(x) for x in eigenvalues), 4)
+    assert norm / 64 == Fraction(27, 64)
+    assert Fraction(3, 4) * Fraction(1, 2) == Fraction(3, 8)
+
+    # Partial traces of the two swaps cancel the single-pair trace terms.
+    fixed, traced = ((3, 1), (1, 0)), ((0, 0), (0, 1))
+    coefficients = (1, -2, -2, 3)
+    moment_coefficients = []
+    for left, right in product((fixed, traced), repeat=2):
+        moment_coefficients.append(sum(
+            coefficients[i] * coefficients[j] * left[i // 2][j // 2] * right[i % 2][j % 2]
+            for i, j in product(range(4), repeat=2)
+        ))
+    assert moment_coefficients == [-1, 0, 0, 9]
+    square = Fraction(17, 64) - Fraction(1, 32)
+    first = Fraction(1, 8)
+    mass = Fraction(17, 2)
+    shifted_first = first + mass / 8
+    shifted_square = square + first / 4 + mass / 64
+    cutoff = shifted_first**2 / shifted_square
+    assert (shifted_first, shifted_square, cutoff) == (
+        Fraction(19, 16), Fraction(51, 128), Fraction(361, 102)
+    )
+    assert 3 * shifted_square > shifted_first
+    assert Fraction(27, 128) - cutoff / 16 + 3 * shifted_first / 8 == Fraction(355, 816)
+
+
 def main():
     check_qubit_prior(check_bell_protocol())
     print("Bell outcomes, qubit prior diagram, and 5/6 versus 13/18 passed.")
+    check_qutrit_two_level()
+    print("Qutrit two-level carry: Weyl receiver 27/64 and upper bound 355/816 passed.")
     check_qutrit_rank_two()
     print("Qutrit rank-two optimum and strict improvement interval passed.")
     for dimension in range(2, 101):
