@@ -1,6 +1,6 @@
 # Werner parity readout in 30 milestones
 
-The first thirteen milestones build the objects, resources, and comparison classes needed to state the problem. The last seventeen connect the readout circuits to the prior transition, the higher-dimensional converse, and the effect of carrying one qubit. The two phases end by reconciling definitions and results across the same arrival cut.
+The first thirteen milestones build the objects, resources, and comparison classes needed to state the problem. The last seventeen connect the readout circuits to the prior transition, the higher-dimensional converse, and the effect of carrying one noisy qubit. The two phases end by reconciling definitions and results across the same arrival cut.
 
 ## Background and preliminaries
 
@@ -35,13 +35,19 @@ The first thirteen milestones build the objects, resources, and comparison class
 | M22 | How do twirled product operators prove separable attainability? | Reconstruct each effect from the trace and three swap moments. Verify that the proposed twirled products have the needed moments and enter with nonnegative weights. | M08, M11, M20–M21. Tighten the interpretation of the PPT optimum to separable effects. | [Separable bound][sep] |
 | M23 | How can early instruments be reduced to pure measurement seeds? | Refine all early effects to rank one and optimize their conditional late tests. Explain why the equal early marginals preserve the parity prior. | M03, M06–M07. Reduce the causal optimum to a bound for one branch. | [One-way frontier][frontier] |
 | M24 | How can one optimizing vector produce a complete measurement? | Average its local Weyl orbit, recover the identity from the scaled projectors, and use the corresponding conditional Helstrom effect on each late branch. | M11–M12, M23. Turn the single-branch result into an attainable protocol. | [One-way frontier][frontier] |
-| M25 | Which spectra matter after the Schmidt reduction? | Derive the off-diagonal entries and the diagonal-plus-rank-one block. Express the conditional score as the trace of the positive part. | M12, M23–M24. Move from quantum instruments to a finite spectral optimization. | [One-way frontier][frontier] |
-| M26 | When can the optimal Schmidt tail be concentrated? | Use the Schur complement to bound the negative part of the diagonal block for a dominant first weight. Use secular bounds and interlacing for the other regime. | M25. Prepare both the qutrit and higher-dimensional converses. | [One-way frontier][frontier] |
-| M27 | Which early seed optimizes the qutrit case? | Reduce to two occupied Schmidt levels when the leading weight is large enough. Track where the gain over a product seed is positive and find its maximum. | M14, M25–M26. Quantify the strict qutrit collective gain. | [One-way frontier][frontier] |
-| M28 | Why do dimensions four and higher permit pairwise readout? | Follow the determinant bound for concentrated spectra and the majorization bound for all remaining spectra. Verify the matched-basis strategy attains both. | M14, M25–M27. Close the fair-label causal frontier. | [One-way frontier][frontier] |
-| M29 | What does the first carried qubit buy? | Compare the rank-two scheme bias $`6/(d+1)^2`$ with the separable bias $`4/[d(d+1)]`$ and the exact zero-carry optimum. | M21–M22, M27–M28. Give a sharp minimum memory dimension for crossing the benchmark. | [Memory][memory], [Separable bound][sep] |
-| M30 | What governs the best readout in this experiment? | Reconcile the prior crossover and the causal frontiers with one-qubit carry. Complete the qutrit two-plane orbit and distinguish the measured bias from the upper bound for arbitrary instruments. | M13–M29. Track the source and resource assumptions behind each comparison. | [Science reading map][science], [Qutrit two-level carry](../science/qutrit-two-level.md), [Related work][related] |
+| M25 | Which spectra control the classical score? | Derive the diagonal-plus-rank-one block, then concentrate the Schmidt tail when its weight is small enough. | M12, M23–M24. Compare all pure early seeds. | [One-way frontier][frontier] |
+| M26 | Which classical maximizers survive in each dimension? | Recover the unequal qutrit weights and the product optimum for $`d\ge4`$. Show that each maximizing late projector fixes one early ray. | M14, M25. Identify the equality cases needed for noisy readout. | [Frontier][frontier], [Sharp tests][sharp] |
+| M27 | What does one reliable qubit buy? | Compare the coordinate-plane protocol with the separable bias. Build the qutrit joint plane orbit and place its bias between the independent construction and the unrestricted upper bound. | M21–M22, M24, M26. Compare protocols with equal memory. | [Memory][memory], [Qutrit plane][plane] |
+| M28 | Which noisy receivers beat the classical comparison? | Reconstruct the fixed qutrit plane spectrum and the four-level product crossing. Distinguish each receiver's crossing from an optimized threshold. | M06, M27. Obtain upper bounds on the required retention. | [Noisy plane][noisyplane], [Worked example][four] |
+| M29 | Why does the optimal bias change slope? | Simulate one third retention with Pauli measurements. Rule out a rank-two tie there, then compare the second-row curvature with a phase average of classical seeds. | M19, M26–M28. Prove strict separation and a nonzero right slope. | [Noisy memory][noise], [Worked example][four] |
+| M30 | How large a source detects a barely useful memory? | Trace the conflict between two Pauli rays to a lower bound on loss at one third. Interpolate the fixed-test score and invert the two dimension bounds for any strict gain. | M13, M25–M29. Separate source dimension, memory dimension and statistical resolution. | [Dimension cost][cost], [Related work][related] |
 
+[sharp]: ../science/noisy-memory.md#a-sharp-classical-test-fixes-its-early-ray
+[plane]: ../science/qutrit-two-level.md
+[noisyplane]: ../science/qutrit-two-level.md#depolarization-of-the-carried-qubit
+[four]: WATROUS_BRIDGE.md#work-through-a-noisy-four-level-source
+[noise]: ../science/noisy-memory.md
+[cost]: ../science/dimension-cost.md
 [science]: ../science/README.md
 [model]: ../science/model.md
 [qubit]: ../science/qubit-readout.md

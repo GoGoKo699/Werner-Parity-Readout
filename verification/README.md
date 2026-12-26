@@ -13,3 +13,11 @@ The qutrit checks reproduce the rank-two optimum $`(10+9\sqrt{6})/128`$ in bias,
 The two-level qutrit check recomputes the 18-dimensional compressed spectrum from the pair swaps, verifies the product-Weyl resolution by its phase and shift actions, and checks the moment coefficients and bound arithmetic.
 
 The finite checks cover those formulas and instances. The [scientific account](../science/README.md) gives the global proofs and their hypotheses.
+
+## Noisy qubit checks
+
+The same command checks the [depolarized plane](../science/qutrit-two-level.md#depolarization-of-the-carried-qubit) without numerical diagonalization. Starting with the two physical swaps, it builds the integer compression and its repeated partial trace, checks commutation and computes power traces through degree 18. Newton's identities then fix each spectrum and that of the combined matrix, whose eigenvalues distinguish all joint pairs. The script checks each knot of the resulting bias curve and brackets its crossing with the classical qutrit value between 0.421606 and 0.421607.
+
+The script checks the Pauli simulation on all four qubit matrix units. Gaussian integers in this check have small, exactly representable components. The [four-level example](../learning/WATROUS_BRIDGE.md#work-through-a-noisy-four-level-source) gives product biases $`2/15,4/25,14/75`$ at retentions $`1/3,1/2,2/3`$. At the middle retention the derivative with respect to the smaller row weight at zero is $`-16/225`$. The script sums the allowed transitions, keeping the two orders of the spectral denominators distinct.
+
+The remaining checks exercise the [dimension proof](../science/dimension-cost.md) at integer dimensions from 128 through 299, 1,000 and 1,000,000. They check the inequalities between constants. The uniform bound over encoders and the existence of a rank-two tie follow from the proofs. These finite calculations do not determine the optimal qutrit threshold.

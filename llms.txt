@@ -9,6 +9,9 @@
 - [One-way frontier](science/one-way-frontier.md) proves the fair-label optimum for all local dimensions.
 - [Separable bound](science/separable-bound.md) gives the PPT certificate and a separable attaining POVM.
 - [Memory](science/memory.md) gives the one-qubit construction, the exact uniform-sector carry curve and the perfect-readout threshold.
+- [Qutrit carry](science/qutrit-two-level.md) gives the joint plane, noiseless bounds and its bias curve under depolarization.
+- [Noisy memory](science/noisy-memory.md) proves the strict threshold and the change in slope for each fixed local dimension at least three.
+- [Dimension cost](science/dimension-cost.md) proves the inverse-linear dimension needed for any strict gain near the entanglement-breaking boundary.
 
 ## How to read the results
 
@@ -16,5 +19,7 @@
 - [Thirty milestones](learning/MILESTONES.md) lead from the source and decision rules to the frontier proofs.
 - [Verification](verification/README.md) shows how to reproduce the finite checks with Python.
 - [Related work](references/RELATED_WORK.md) locates inherited models and comparisons.
+
+The noisy-memory result concerns a single unflagged depolarizer, independent fair labels, ideal local operations and unrestricted classical records. The exact qutrit onset is open. The receiver crossing near 0.421606 is an upper bound on it.
 
 The reader should keep the qubit prior crossover distinct from the fair-label all-dimension theorem. The separable/PPT benchmark concerns effects across the time cut. The causal model permits intra-batch coherence even at zero persistent quantum memory.

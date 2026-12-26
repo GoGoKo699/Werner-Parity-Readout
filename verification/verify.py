@@ -361,6 +361,122 @@ def check_higher_dimensional_certificates(dimension):
 
 
 
+def check_spectrum(matrix, eigenvalues):
+    """Use Newton identities through the matrix dimension, with integer entries."""
+    size = len(matrix)
+    assert len(eigenvalues) == size
+    power = [[int(i == j) for j in range(size)] for i in range(size)]
+    for exponent in range(1, size + 1):
+        power = multiply(power, matrix)
+        assert sum(power[i][i] for i in range(size)) == sum(x**exponent for x in eigenvalues)
+
+
+def multiply(left, right):
+    columns = list(zip(*right))
+    return [[sum(x*y for x, y in zip(row, col)) for col in columns] for row in left]
+
+
+def check_noisy_qutrit(signal):
+    """Recover joint eigenspaces of the two integer matrices before Helstrom testing."""
+    partial = [[signal[i][j] + signal[i+9][j+9] for j in range(9)] for i in range(9)]
+    replacement = [
+        [partial[i % 9][j % 9] if i // 9 == j // 9 else 0 for j in range(18)]
+        for i in range(18)
+    ]
+    assert multiply(signal, replacement) == multiply(replacement, signal)
+    pairs = ([(-16, 13)] + [(-4, -8)]*2 + [(-4, -5)]*3 + [(-4, -2)]*4
+             + [(-1, -2)]*2 + [(2, -5)] + [(5, -2)]*2 + [(14, 13)]*3)
+    gs, rs = (set(xs) for xs in zip(*pairs))
+    assert len({100*g + r for g in gs for r in rs}) == len(gs)*len(rs)
+    check_spectrum(replacement, [r for g, r in pairs])
+    combined = [
+        [100*g + r for g, r in zip(row_g, row_r)]
+        for row_g, row_r in zip(signal, replacement)
+    ]
+    check_spectrum(combined, [100*g + r for g, r in pairs])
+    # The joint eigenvalues determine a piecewise affine curve. Check every knot.
+    knots = {Fraction(0), Fraction(1)}
+    for g, r in pairs:
+        if r != 2*g:
+            point = Fraction(r, r-2*g)
+            if 0 < point < 1:
+                knots.add(point)
+    assert knots == {0, Fraction(1, 6), Fraction(13, 45), Fraction(5, 9), 1}
+
+    def bias(lam):
+        return sum(max(0, 2*lam*g+(1-lam)*r) for g, r in pairs) / 256
+
+    for lam in knots:
+        assert bias(lam)*256 == (
+            3*(13+15*lam) + max(0, 9*lam-5) + max(0, 13-45*lam) + 4*max(0, 6*lam-1)
+        )
+    assert bias(Fraction(1)) == Fraction(27, 64)
+    assert bias(Fraction(2, 5)) == Fraction(313, 1280)
+    assert bias(Fraction(9, 20)) == Fraction(1321, 5120)
+    # Compare with the classical bias by squaring only positive operands.
+    def above_classical(lam):
+        excess = 128*bias(lam) - 10
+        return excess > 0 and excess**2 > 81*6
+    assert not above_classical(Fraction(421606, 1000000))
+    assert above_classical(Fraction(421607, 1000000))
+
+
+def check_channel_boundary():
+    """Sum the measure/prepare channel on all four matrix units using 2P integer rays."""
+    rays = [
+        ((2, 0), (0, 0)), ((0, 0), (0, 2)),
+        ((1, 1), (1, 1)), ((1, -1), (-1, 1)),
+        ((1, -1j), (1j, 1)), ((1, 1j), (-1j, 1)),
+    ]
+    for i, j, a, b in product(range(2), repeat=4):
+        # Twelve times the channel entry. Gaussian integers here have modulus <= 24.
+        entry = sum(ray[j][i]*ray[a][b] for ray in rays)
+        assert entry == 4*(a == i and b == j) + 4*(i == j and a == b)
+
+
+def check_noisy_product():
+    """A fixed crossing, the local drift there, and the estimates in the converse."""
+    def product_bias(d, lam):
+        assert lam >= Fraction(1, 3)
+        first = 3*(d*(1+lam)-2)/4
+        return first * Fraction(2, d*d-1) * Fraction(2, d+1)
+
+    assert product_bias(4, Fraction(1, 3)) == Fraction(2, 15)
+    assert product_bias(4, Fraction(1, 2)) == Fraction(4, 25)
+    assert product_bias(4, Fraction(2, 3)) == Fraction(14, 75)
+    # d=4, a=00, b=10 at lambda=1/2. Compression gives
+    # C=4 |1><0| tensor diag(3,-1,-1,-1), with opposite signs in each transition.
+    d = 4
+    r_plus, r_minus = Fraction(3, 4), Fraction(1, 4)
+    drift = 0
+    recovery = 0
+    for i, j in product(range(d), repeat=2):
+        y = d*int(j == 0)-1
+        initial = (d*int(i == 0)-1)*y
+        alternate = (d*int(i == 1)-1)*y
+        if initial > 0:
+            drift += alternate-initial
+        if i == 0:
+            final = -y
+            assert initial * final < 0
+            recovery += Fraction((d*y)**2, 4)/(r_plus*abs(final)+r_minus*abs(initial))
+    assert (drift, recovery) == (-24, 16)
+    assert (drift+recovery)*Fraction(2, (d*d-1)**2) == Fraction(-16, 225)
+
+    for d in [*range(4, 300), 1000, 10**6]:
+        crossing = Fraction(d+2, 3*d)
+        assert crossing <= Fraction(1, 2)
+        assert product_bias(d, crossing) == Fraction(4, (d+1)**2)
+        if d >= 128:
+            assert Fraction(d, 18)-3 >= Fraction(d, 32)
+            assert 4*d*d*(d-1) <= 5*d*(2+d*(d-2))
+            assert 2*d*(d-2)-5*d >= d*d
+            assert Fraction(6, 256*d) <= Fraction(1, 64**2)
+            assert 1-Fraction(33**2, 2*32**2) > Fraction(65, 100)**2
+            assert Fraction(65*31, 100*32)-Fraction(3, 2)*(1+Fraction(2, d-2))/64 > Fraction(1, 2)
+            assert 3*(2+3072*d) < 10000*d
+
+
 def check_qutrit_two_level():
     """Verify the joint carry spectrum, Weyl completion, and witness constants."""
     early = ((0, 1), (0, 2))
@@ -393,15 +509,8 @@ def check_qutrit_two_level():
         for left in seed
     ]
     eigenvalues = [-16] + [-4] * 9 + [-1] * 2 + [2] + [5] * 2 + [14] * 3
-    size = len(seed)
-    power = [[int(i == j) for j in range(size)] for i in range(size)]
-    # Newton's identities determine the characteristic polynomial from these traces.
-    for exponent in range(1, size + 1):
-        power = [
-            [sum(row[k] * signal[k][j] for k in range(size)) for j in range(size)]
-            for row in power
-        ]
-        assert sum(power[i][i] for i in range(size)) == sum(x**exponent for x in eigenvalues)
+    check_spectrum(signal, eigenvalues)
+    check_noisy_qutrit(signal)
 
     # Phase characters kill off-diagonals. Shifts average all diagonal entries.
     digits = range(3)
@@ -445,6 +554,9 @@ def main():
     print("Bell outcomes, qubit prior diagram, and 5/6 versus 13/18 passed.")
     check_qutrit_two_level()
     print("Qutrit two-level carry: Weyl receiver 27/64 and upper bound 355/816 passed.")
+    check_channel_boundary()
+    check_noisy_product()
+    print("Noisy plane spectrum, Pauli simulation, product crossing, slope and dimension checks passed.")
     check_qutrit_rank_two()
     print("Qutrit rank-two optimum and strict improvement interval passed.")
     for dimension in range(2, 101):

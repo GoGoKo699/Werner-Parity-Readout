@@ -38,4 +38,6 @@ For a binary effect $`E`$ guessing even, use the bias
 | Qutrit, fair labels, one carried qubit | Attains $`27/64`$, with unrestricted upper bound $`355/816`$ |
 | Fair labels, one carried qubit | Achieves $`6/(d+1)^2`$, strictly above the zero-carry PPT benchmark for $`d\ge3`$ |
 
+The [noisy-memory experiment](noisy-memory.md) keeps independent fair sector labels, uses one known unflagged depolarizing qubit channel across the cut, and asks for a strict improvement over the optimal classical record. The bias equals that benchmark through a threshold $`\lambda_d\gt1/3`$ for each $`d\ge3`$. The [dimension law](dimension-cost.md) bounds how close this threshold gets to one third.
+
 The [qubit account](qubit-readout.md) proves the prior crossover. The [one-way frontier](one-way-frontier.md) gives the exact causal optimum in every dimension at fair labels. The [separable bound](separable-bound.md) establishes the fair-label upper benchmark and its strict gap to causal readout for $`d\ge3`$. The [memory protocol](memory.md) gives the single-qubit construction.
