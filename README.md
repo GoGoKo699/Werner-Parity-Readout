@@ -26,6 +26,20 @@ For independently fair qutrit sector labels, an early two-plane and its product-
 
 The same early-instrument and late-test method also gives a two-level receiver for a distinct experiment with unknown Haar prototypes. [Quantum-Label-Parity-Memory](https://github.com/GoGoKo699/Quantum-Label-Parity-Memory)
 
+## How reliable must the stored qubit be?
+
+A noisy qubit can retain entanglement and still give **no parity advantage**. Give the receiver one use of an unflagged depolarizing memory with known retention $`\lambda`$, unlimited classical records and no other shared quantum resource across the gap. Keep the two sector labels independent and fair.
+
+For each fixed $`d\ge3`$, the best bias stays at its classical value up to a threshold $`\lambda_d\gt1/3`$. Its slope jumps from zero to a positive value there. Just above onset, a winning early compression must have a second squared singular value bounded away from zero after normalization. [Threshold and proof](science/noisy-memory.md)
+
+| Source | What one noisy qubit can achieve |
+| --- | --- |
+| Qutrit pairs | A [joint early measurement](science/qutrit-two-level.md#depolarization-of-the-carried-qubit) wins above $`(6\sqrt6-5)/23\approx0.421606`$. The exact optimum threshold is open. |
+| $`d\ge4`$ | Compress one early register to a coordinate plane, measure the other separately and combine the late decisions. This wins above $`1/3+2/(3d)`$. |
+| $`d\ge128`$ | No receiver wins through $`1/3+1/(10000d)`$, even with arbitrary joint operations inside each batch. |
+
+Consequently the [smallest local dimension](science/dimension-cost.md) giving a strict gain at $`\lambda=1/3+\delta`$ grows as $`\Theta(1/\delta)`$ as $`\delta\downarrow0`$. This counts levels per supplied register. The number of trials needed to resolve a small gain is a separate question.
+
 ## Read and reproduce
 
 - [Scientific account](science/README.md) for the model, readout protocols and converses.

@@ -83,3 +83,44 @@ Set $`q_0=\mathrm{Tr}(E\Pi_-)`$ and $`q=\mathrm{Tr}(EJ)`$. Positivity and $`E\le
 ```
 
 Drop the nonpositive $`q_0`$ term. The resulting expression increases up to $`q=(19/16)^2/(51/128)=361/102`$ and decreases thereafter. In the square-root regime, this follows from $`3(51/128)>19/16`$. Its value at the crossover is $`355/816`$. The same bound holds after averaging all branches, including arbitrary classical records. Whether the lower or upper bound can be tightened remains open.
+
+## Depolarization of the carried qubit
+
+Keep the two-plane seed but let the stored qubit undergo [unflagged depolarization](noisy-memory.md) with retention $`\lambda`$. Write $`G=4THT^\dagger`$ for the integer matrix from the construction above and $`R_0=I_2\otimes\mathrm{Tr}_{\rm carry}G`$. The noisy signal in the same units is $`\lambda G+(1-\lambda)R_0/2`$. These two matrices commute. Their simultaneous eigenvalues and multiplicities are
+
+| $`G`$ | $`R_0`$ | Multiplicity |
+| ---: | ---: | ---: |
+| −16 | 13 | 1 |
+| −4 | −8 | 2 |
+| −4 | −5 | 3 |
+| −4 | −2 | 4 |
+| −1 | −2 | 2 |
+| 2 | −5 | 1 |
+| 5 | −2 | 2 |
+| 14 | 13 | 3 |
+
+Here is a finite way to derive the table. Index a row by $`(i,c,d)`$ with $`i=1,2`$ and $`c,d=0,1,2`$. Its integer vector is $`(|0i\rangle-|i0\rangle)\otimes|cd\rangle`$. Apply $`I-3F_1-3F_2+9F_1F_2`$ to each column and take the row inner products to obtain $`G`$. Add its two diagonal nine-by-nine blocks and repeat that sum on the diagonal to obtain $`R_0`$. Multiplication gives $`GR_0-R_0G=0`$. For each distinct pair $`g,r`$ of eigenvalues, its multiplicity is the trace of
+
+```math
+\prod_{g'\ne g}\frac{G-g'I}{g-g'}
+\ \prod_{r'\ne r}\frac{R_0-r'I}{r-r'} .
+```
+
+One can verify the same table at once by checking the separate characteristic polynomials and that of $`100G+R_0`$. The eigenvalue sums $`100g+r`$ distinguish all combinations of the two spectra. The [exact matrix checks](../verification/README.md) implement this second calculation.
+
+The optimal final effect accepts the positive noisy eigenspaces. In bias units the resulting sum is
+
+```math
+\begin{aligned}
+256\beta(\lambda)={}&3(13+15\lambda)+(9\lambda-5)_+\\
+ &+(13-45\lambda)_++4(6\lambda-1)_+ .
+\end{aligned}
+```
+
+The factor follows because $`G`$ is four times the compression, and the branch bias is the positive trace of the compression divided by 32. On $`13/45\le\lambda\le5/9`$ the numerator is $`35+69\lambda`$. Equating it to $`2(10+9\sqrt6)`$ gives the crossing
+
+```math
+\lambda=(6\sqrt6-5)/23\approx0.421606.
+```
+
+The piecewise curve increases above this point. This is the onset for this particular instrument. Optimizing the early map can only lower the threshold, and the [unrestricted result](noisy-memory.md#the-change-in-slope) keeps it strictly above one third.
