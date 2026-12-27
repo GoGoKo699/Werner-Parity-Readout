@@ -65,3 +65,24 @@ The derivative of bias at $`t=0`$ is therefore $`2(16-24)/225=-16/225`$. Giving 
 The textbook's one-pair twirl supplies the symmetry tool. The [project's qubit proof](../science/qubit-readout.md) combines it with prior interpolation to explain the change of optimal protocol. The [separable bound](../science/separable-bound.md) uses the two-pair twirl and exhibits effects attaining the PPT bound for fair labels. The [causal proof](../science/one-way-frontier.md) asks whether those effects can be realized with an early measurement followed by a late decision. Its exact causal spectrum shows why the separable benchmark is unreachable across the time cut for qutrits and in higher dimensions. [Related work](../references/RELATED_WORK.md)
 
 The [one-qubit receiver](../science/memory.md) uses a rank-two compression on the first specimen pair and a projective measurement on the other. It shows how a receiver crosses the separable benchmark by changing what it retains across the cut.
+
+## Where to spend one qubit
+
+Suppose the retention is only $`1/d`$ above one third. The [classical bias](../science/one-way-frontier.md) is $`4/(d+1)^2`$. The coordinate method gives one pair the whole qubit. With $`c=1`$ its excess **score** is $`(d-1)/2`$. Apply the conversion from the [conditional test](../science/noisy-memory.md#reduce-the-experiment-to-one-branch) to get
+
+```math
+\begin{aligned}
+\text{extra bias}&=\frac{d-1}{(d^2-1)^2},\\
+\text{extra success probability}&=\frac{d-1}{2(d^2-1)^2}.
+\end{aligned}
+```
+
+This receiver gains at every $`d\ge4`$, yet its extra success probability is only of order $`1/d^3`$. The [sharp converse](../science/crossover.md) proves that sharing the qubit cannot improve the leading coefficient here.
+
+Now fix retention at $`19/20`$ while increasing dimension. A useful way to compare encoders comes from three textbook operations.
+
+1. Apply [partial transpose](https://cs.uwaterloo.ca/~watrous/TQI/TQI.6.pdf#page=43) on the qubit of the pure seed. Conjugate by $`iY`$ and mix in replacement noise. This gives the matrix $`M_\lambda`$ in the [carry-basis formula](../science/crossover.md#the-signal-in-the-carry-basis). A partial transpose can give negative eigenvalues. It is a calculation on a matrix, with no physical transpose required.
+2. Take [partial traces](https://cs.uwaterloo.ca/~watrous/TQI/TQI.2.pdf#page=11) over each slot separately. For a seed that uses only the first pair, one marginal retains the whole negative mass and the other has none. A joint seed can put negative mass in both.
+3. Use the [binary decision theorem](https://cs.uwaterloo.ca/~watrous/TQI/TQI.3.pdf#page=6). The odd effect selects the negative space of the **full** traceless signal. Decomposing that signal according to the two local supports explains why three different negative masses add in the leading score.
+
+At this retention a one-pair allocation gives a sum at most $`0.925`$. The [joint seed](../science/joint-encoding.md#a-joint-encoder-with-fixed-noise) gives about $`0.45291+2(0.23718)=0.92727`$. The difference survives the finite-dimensional corrections for $`d\ge5000`$. This comparison holds the noise fixed. In the first calculation the noise approaches the entanglement-breaking boundary with dimension.

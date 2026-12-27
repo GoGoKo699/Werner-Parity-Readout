@@ -36,9 +36,20 @@ For each fixed $`d\ge3`$, the best bias stays at its classical value up to a thr
 | --- | --- |
 | Qutrit pairs | A [joint early measurement](science/qutrit-two-level.md#depolarization-of-the-carried-qubit) wins above $`(6\sqrt6-5)/23\approx0.421606`$. The exact optimum threshold is open. |
 | $`d\ge4`$ | Compress one early register to a coordinate plane, measure the other separately and combine the late decisions. This wins above $`1/3+2/(3d)`$. |
-| $`d\ge128`$ | No receiver wins through $`1/3+1/(10000d)`$, even with arbitrary joint operations inside each batch. |
+| $`d\ge128`$ | [No receiver wins](science/dimension-cost.md) through $`1/3+1/(10000d)`$, even with arbitrary joint operations inside each batch. |
 
-Consequently the [smallest local dimension](science/dimension-cost.md) giving a strict gain at $`\lambda=1/3+\delta`$ grows as $`\Theta(1/\delta)`$ as $`\delta\downarrow0`$. This counts levels per supplied register. The number of trials needed to resolve a small gain is a separate question.
+## Where should the qubit go?
+
+**Near onset, give it to just one pair.** The smallest register dimension $`d\ge3`$ giving any strict gain at retention $`1/3+\delta`$ is asymptotic to $`2/(3\delta)`$ as $`\delta\downarrow0`$. For fixed $`c\ge0`$ and $`\lambda=1/3+c/d`$, the optimal bias $`b_d`$ obeys
+
+```math
+d^3\left[b_d(\lambda)-\frac{4}{(d+1)^2}\right]
+\longrightarrow \max\{3c-2,0\}.
+```
+
+Below $`c=2/3`$ the advantage is exactly zero for all sufficiently large $`d`$. Above it, the coordinate method in the table attains the leading gain against all joint early measurements. The gain is smaller by one power of $`d`$ than the classical bias. [Sharp crossover proof](science/crossover.md)
+
+**At higher retention, sharing can win.** At $`\lambda=19/20`$, jointly compressing two early slots beats every strategy that assigns the qubit to one pair on each refined branch, even with a joint late test, for all $`d\ge5000`$. This is a sufficient dimension. The best unrestricted receiver at fixed retention is open. [Joint encoder and finite certificate](science/joint-encoding.md)
 
 ## Read and reproduce
 

@@ -28,7 +28,7 @@ The receiver knows the retention $`\lambda`$ but receives no flag for replacemen
 \end{aligned}
 ```
 
-The [quantitative converse](dimension-cost.md) proves the last line. Consequently, the smallest local dimension $`d\ge3`$ in this family that detects retention $`1/3+\delta`$ by **any strict gain** grows as $`\Theta(1/\delta)`$ as $`\delta\downarrow0`$. The exact qutrit threshold remains open. A gain in this ideal test need not be large enough to resolve with a given number of trials.
+The [quantitative converse](dimension-cost.md) proves the last line. Consequently, the smallest local dimension $`d\ge3`$ in this family that detects retention $`1/3+\delta`$ by **any strict gain** grows as $`\Theta(1/\delta)`$ as $`\delta\downarrow0`$. The [sharp asymptotic](crossover.md) refines this to $`2/(3\delta)`$ times a factor tending to one. The exact qutrit threshold remains open. A gain in this ideal test need not be large enough to resolve with a given number of trials.
 
 The transition also constrains the early measurement. Normalize any nonzero Kraus map by its Hilbert–Schmidt norm. For fixed $`d`$, there exist $`\eta_d,\tau_d\gt0`$ such that a branch beating the classical optimum for $`\lambda_d\lt\lambda\lt\lambda_d+\eta_d`$ has smaller squared singular value at least $`\tau_d`$. At onset a rank-two seed ties a rank-one seed. This statement concerns the shape of a winning branch. Its probability in an arbitrary mixture of protocols can be arbitrarily small.
 
