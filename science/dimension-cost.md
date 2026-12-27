@@ -8,7 +8,7 @@ A noisy qubit can make the [fair parity test](noisy-memory.md) more accurate tha
 0\le\lambda\le\frac13+\frac1{10000d}.
 ```
 
-The numerical constant is conservative. The point is the power of $`d`$. The [coordinate-plane receiver](noisy-memory.md#two-receivers-that-bound-the-threshold-from-above) wins for $`\lambda\gt1/3+2/(3d)`$. Together the bounds give $`\lambda_d-1/3=\Theta(1/d)`$.
+This finite guarantee applies at every displayed dimension. The [sharp crossover proof](crossover.md) uses the stability estimates below to determine the leading constant in the limit. The [coordinate-plane receiver](noisy-memory.md#two-receivers-that-bound-the-threshold-from-above) wins for $`\lambda\gt1/3+2/(3d)`$. Together the bounds give $`\lambda_d-1/3=\Theta(1/d)`$.
 
 The main obstacle is a branch with a very weak second row. It can lose arbitrarily little at one third. We will show that its possible improvement above one third is small in the same proportion.
 

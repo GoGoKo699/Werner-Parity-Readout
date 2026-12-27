@@ -549,6 +549,109 @@ def check_qutrit_two_level():
     assert Fraction(27, 128) - cutoff / 16 + 3 * shifted_first / 8 == Fraction(355, 816)
 
 
+def check_carry_signal():
+    """Compare a direct two-swap compression with the carry and marginal formula."""
+    # Keep unnormalized rows and multiply by twice the retention denominator.
+    # These Gaussian-integer operations are exact in complex double precision.
+    for d in (2, 3, 4):
+        slots = list(product(range(d), repeat=2))
+        labels = list(product(range(2), range(d), range(d)))
+        x = {(i, a, b): (a + 2*b + 3*i) % 4 - 1 + 1j*((2*a + b*i) % 3 - 1)
+             for i, a, b in labels}
+        direct = {}
+        for i, a, b in labels:
+            for j, c, e in labels:
+                # Apply I - d F1 - d F2 + d² F1 F2 to input with late slots (c,e).
+                value = 0
+                for u, v in slots:
+                    amp = x[j, u, v]
+                    images = ((u, v, c, e, 1), (c, v, u, e, -d),
+                              (u, e, c, v, -d), (c, e, u, v, d*d))
+                    for s, w, y, z, weight in images:
+                        if (y, z) == (a, b):
+                            value += weight*x[i, s, w].conjugate()*amp
+                direct[i, a, b, j, c, e] = value
+
+        for num, den in ((1, 3), (2, 5), (19, 20), (1, 1)):
+            m = {}
+            for i, a, b in labels:
+                for j, c, e in labels:
+                    rho = sum(x[k, a, b]*x[k, c, e].conjugate() for k in range(2))
+                    outer = x[i, a, b]*x[j, c, e].conjugate()
+                    m[i, a, b, j, c, e] = (num+den)*(i == j)*rho - 2*num*outer
+
+            wrong_basis_detected = False
+            for i, a, b in labels:
+                for j, c, e in labels:
+                    # Rotate the depolarized, compressed signal by iY.
+                    flip = (-1)**(i+j)*direct[1-i, a, b, 1-j, c, e]
+                    trace = sum(direct[k, a, b, k, c, e] for k in range(2))
+                    actual = 2*num*flip + (den-num)*(i == j)*trace
+                    mu = (b == e)*sum(m[i, a, k, j, c, k] for k in range(d))
+                    mv = (a == c)*sum(m[i, k, b, j, k, e] for k in range(d))
+                    r = (a == c and b == e)*sum(m[i, u, v, j, u, v] for u, v in slots)
+                    expected = d*d*m[i, a, b, j, c, e] - d*(mu+mv) + r
+                    assert actual == expected
+                    if flip != direct[i, a, b, j, c, e]:
+                        wrong_basis_detected = True
+            assert wrong_basis_detected
+
+
+def check_crossover():
+    """Check the four-phase extraction, kernel, support cost and score conversion."""
+    phases = (1, 1j, -1, -1j)
+    # Components in carry-row order 0a, 0b, 1a, 1b. Row amplitudes are 4 and 3.
+    vectors = [(4, 3*z, 4*z, 3*z*z) for z in phases]
+    assert [sum(z.conjugate()**2*v[i] for z, v in zip(phases, vectors))
+            for i in range(4)] == [0, 0, 0, 12]
+
+    for a, b in ((1, 1), (4, 3), (100, 1)):
+        w = a*a+b*b
+        p, t = Fraction(a*a, w), Fraction(b*b, w)
+        # Missing ray y=(b,a)/sqrt(w). The block of M at one third kills it.
+        lam = Fraction(1, 3)
+        left, right = ((1-lam)*weight/2 for weight in (p, t))
+        cross = -lam*a*b/w
+        assert (left*b+cross*a, right*a+cross*b) == (0, 0)
+        # Derivative of the block is diag(p,t)/2 - |x><x|.
+        assert (p*b*b+t*a*a)/(2*w)-Fraction((2*a*b)**2, w*w) == -3*p*t
+        k = 2 - (t*(1+t)+p*(1+p))/3
+        assert k == (4+2*p*t)/3
+        assert 2*(1+k)-4 >= 4*p*t
+
+    for d in (4, 9, 128, 5000):
+        for c in (Fraction(1, 4), Fraction(2, 3), Fraction(1)):
+            lam = Fraction(1, 3)+c/d
+            score = 2*(d-1)*3*(d*(1+lam)-2)/4
+            gain = score-2*(d-1)**2
+            assert gain == (3*c/2-1)*(d-1)
+            if c == 1:
+                assert gain*2/(d*d-1)**2 == Fraction(d-1, (d*d-1)**2)
+
+
+def check_joint_comparison():
+    """Derive the two radicals from rational block entries and certify a finite win."""
+    lam = Fraction(19, 20)
+    h = (1-lam)/2
+    p, t = Fraction(3, 5), Fraction(2, 5)
+    q = t/2
+    # Each row gives both diagonals and the squared off-diagonal entry.
+    joint = (h*p, h*t, lam**2*p*t)
+    marginal = (h*p+(1-h)*q, h*q, lam**2*p*q)
+    for block, trace, radicand in ((joint, 5, 34657), (marginal, 43, 19009)):
+        left, right, cross = block
+        assert left*right < cross
+        assert 200*(left+right) == trace
+        assert 200**2*((left-right)**2+4*cross) == radicand
+
+    lower_j, lower_r = Fraction(18616, 100), Fraction(13787, 100)
+    assert lower_j**2 < 34657 and lower_r**2 < 19009 < 143**2
+    product_ceiling = (3*lam-1)/2
+    margin = (lower_j+2*lower_r-91)/400-product_ceiling
+    assert margin == Fraction(9, 4000)
+    assert 5000*margin > Fraction(19, 2)
+
+
 def main():
     check_qubit_prior(check_bell_protocol())
     print("Bell outcomes, qubit prior diagram, and 5/6 versus 13/18 passed.")
@@ -556,6 +659,10 @@ def main():
     print("Qutrit two-level carry: Weyl receiver 27/64 and upper bound 355/816 passed.")
     check_channel_boundary()
     check_noisy_product()
+    check_carry_signal()
+    check_crossover()
+    check_joint_comparison()
+    print("Carry signal, crossover identities and joint win at retention 19/20 passed.")
     print("Noisy plane spectrum, Pauli simulation, product crossing, slope and dimension checks passed.")
     check_qutrit_rank_two()
     print("Qutrit rank-two optimum and strict improvement interval passed.")
